@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { CalendarClock, CheckCircle2, FileText, PackageCheck, Sparkles } from "lucide-react";
+import { CalendarClock, CheckCircle2, FileText, PackageCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { addMonthsToDateKey, formatDate } from "../lib/maintenance-data";
 import { extractPdfText } from "../lib/manual-pdf";
+import { analyzeMaintenance } from "../lib/manual-analysis";
 import { ErrorNotice, Modal, StatusBadge } from "./maintenance-ui";
 
 function normalize(value) {
@@ -20,39 +21,27 @@ export default function ManualMaintenanceReview({ manual, equipment, onClose, on
   const [phase, setPhase] = useState("ready");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [analysisProgress, setAnalysisProgress] = useState("A abrir o PDF guardado…");
   const selectedEquipment = equipment.find((item) => item.id === equipmentId);
 
   async function analyzeManual() {
     setPhase("analyzing");
     setError("");
+    setAnalysisProgress("A abrir o PDF guardado…");
     try {
       const { data: signed, error: signedError } = await supabase.storage.from("pack4-equipment-manuals").createSignedUrl(manual.storage_path, 60);
       if (signedError || !signed?.signedUrl) throw new Error("Não foi possível abrir o PDF guardado.");
       const pdfResponse = await fetch(signed.signedUrl);
       if (!pdfResponse.ok) throw new Error("Não foi possível transferir o PDF para análise.");
-      const text = await extractPdfText(await pdfResponse.blob());
-      if (text.length < 100) throw new Error("Este PDF parece digitalizado ou não tem texto pesquisável suficiente. É necessário aplicar OCR antes da análise.");
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
-      if (!token) throw new Error("A sessão expirou. Inicie sessão novamente.");
-      const response = await fetch("/api/manual-maintenance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ text, brand: manual.brand, model: manual.model }),
+      const text = await extractPdfText(await pdfResponse.blob(), {
+        onProgress: ({ phase: progressPhase, pageNumber, totalPages }) => {
+          if (progressPhase === "text") setAnalysisProgress(`A ler o PDF — página ${pageNumber} de ${totalPages}…`);
+          if (progressPhase === "ocr-start") setAnalysisProgress("PDF digitalizado detetado. A preparar OCR local…");
+          if (progressPhase === "ocr") setAnalysisProgress(`OCR local — página ${pageNumber} de ${totalPages}…`);
+        },
       });
-      const responseText = await response.text();
-      let result = null;
-      try {
-        result = responseText ? JSON.parse(responseText) : null;
-      } catch {
-        result = null;
-      }
-      if (!response.ok) {
-        throw new Error(result?.error || `O serviço de análise não respondeu corretamente (HTTP ${response.status}).`);
-      }
-      if (!result || typeof result !== "object" || Array.isArray(result)) {
-        throw new Error("O serviço de análise devolveu uma resposta vazia ou inválida.");
-      }
+      if (text.length < 100) throw new Error("Não foi possível reconhecer texto suficiente. Confirme se o PDF está legível.");
+      const result = analyzeMaintenance(text);
       setAnalysis(result);
       const identityDiffers = result.brand && result.model && (normalize(result.brand) !== normalize(manual.brand) || normalize(result.model) !== normalize(manual.model));
       if (identityDiffers) {
@@ -62,7 +51,7 @@ export default function ManualMaintenanceReview({ manual, equipment, onClose, on
       }
       setPhase("review");
     } catch (cause) {
-      setError(cause.message || "Não foi possível analisar este manual.");
+      setError(cause.message || "Não foi possível analisar este manual localmente.");
       setPhase("ready");
     }
   }
@@ -126,10 +115,10 @@ export default function ManualMaintenanceReview({ manual, equipment, onClose, on
     <Modal title="Plano preventivo do manual" onClose={() => !saving && onClose()} wide>
       <div className="modal-body form-stack">
         <div className="manual-review-file"><FileText aria-hidden="true" /><div><strong>{manual.title}</strong><span>{manual.brand} · {manual.model}</span></div></div>
-        {phase === "analyzing" && <div className="identification-progress" role="status"><span className="spinner" /><span>A ler o manual e a localizar ciclos, tarefas e materiais…</span></div>}
-        {phase === "ready" && <><p className="modal-intro">A análise procura apenas intervalos e materiais indicados explicitamente no PDF. Confirme os resultados antes de os associar ao equipamento.</p><button className="button button-primary" type="button" onClick={analyzeManual}><Sparkles aria-hidden="true" /> Analisar este manual</button></>}
+        {phase === "analyzing" && <div className="identification-progress" role="status"><span className="spinner" /><span>{analysisProgress}</span></div>}
+        {phase === "ready" && <><p className="modal-intro">A análise local procura intervalos de calendário explícitos e não envia o PDF a um serviço de IA. Confirme tarefas e evidências antes de associar o plano ao equipamento.</p><button className="button button-primary" type="button" onClick={analyzeManual}><FileText aria-hidden="true" /> Analisar este manual</button></>}
         {phase === "review" && <form className="form-stack" onSubmit={savePlan}>
-          <div className="identification-result"><CheckCircle2 aria-hidden="true" /><span>Revise as recomendações extraídas. A data não é estimada: indique a última manutenção ou a instalação.</span></div>
+          <div className="identification-result"><CheckCircle2 aria-hidden="true" /><span>Revise cuidadosamente os resultados extraídos localmente. A data não é estimada: indique a última manutenção ou a instalação.</span></div>
           <div className="manual-detected-identity"><div><span>Marca detetada</span><strong>{analysis.brand || "Não identificada"}</strong></div><div><span>Modelo detetado</span><strong>{analysis.model || "Não identificado"}</strong></div>{analysis.identity_evidence && <p>Fonte do manual: “{analysis.identity_evidence}”</p>}</div>
           {analysis.brand && analysis.model && (normalize(analysis.brand) !== normalize(manual.brand) || normalize(analysis.model) !== normalize(manual.model)) && <p className="identity-mismatch" role="status">A identificação do PDF difere da ficha do manual. Confirme o equipamento correto na lista antes de guardar o plano.</p>}
           <p className="modal-intro">{analysis.summary}</p>

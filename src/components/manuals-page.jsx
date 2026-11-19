@@ -81,35 +81,6 @@ export default function ManualsPage() {
       setIdentifying(false);
     }
   }
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) throw new Error("A sessão expirou. Inicie sessão novamente.");
-      const response = await fetch("/api/manual-identify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ text }),
-      });
-      const responseText = await response.text();
-      let result = null;
-      try {
-        result = responseText ? JSON.parse(responseText) : null;
-      } catch {
-        result = null;
-      }
-      if (!response.ok) {
-        throw new Error(result?.error || `O serviço de identificação não respondeu corretamente (HTTP ${response.status}). Pode preencher a marca e o modelo manualmente.`);
-      }
-      if (!result || typeof result !== "object" || Array.isArray(result)) {
-        throw new Error("O serviço de identificação devolveu uma resposta vazia ou inválida. Pode preencher a marca e o modelo manualmente.");
-      }
-      setActiveManual((current) => current ? { ...current, ...result } : current);
-    } catch (cause) {
-      setFeedback(cause.message || "Não foi possível identificar automaticamente. Pode preencher os campos manualmente.");
-    } finally {
-      setIdentifying(false);
-    }
-  }
-
   async function saveManual(event) {
     event.preventDefault();
     if (!activeManual?.brand.trim() || !activeManual?.model.trim()) return setFeedback("Indique a marca e o modelo antes de guardar.");
@@ -276,7 +247,7 @@ export default function ManualsPage() {
       </Modal>}
       {deleteManual && <ConfirmActionDialog title="Eliminar manual?" description={`O manual “${deleteManual.title}” e o PDF serão removidos. Os planos preventivos que o usam também serão eliminados; os equipamentos e o histórico de assistências serão mantidos.`} confirmLabel="Eliminar manual" busy={deleteBusy} error={deleteError} onCancel={() => { if (!deleteBusy) setDeleteManual(null); }} onConfirm={removeManual} />}
       {planManual && <ManualMaintenanceReview manual={planManual} equipment={equipment} onClose={() => setPlanManual(null)} onSaved={() => mutateEquipment()} />}
-      {activeManual && <Modal title="Confirmar dados do manual" onClose={() => { if (!busy) setActiveManual(null); }}>
+      {activeManual && <Modal title="Confirmar dados do manual" onClose={() => { if (!busy && !identifying) setActiveManual(null); }}>
         <form className="modal-body form-stack" onSubmit={saveManual}>
           <div className="manual-review-file"><FileText aria-hidden="true" /><div><strong>{activeManual.file.name}</strong><span>{(activeManual.file.size / (1024 * 1024)).toFixed(1)} MB · PDF</span></div></div>
           {identifying ? <div className="identification-progress" role="status"><span className="spinner" /><span>{identificationMessage}</span></div> : <div className="identification-result"><FileText aria-hidden="true" /><span>{activeManual.brand && activeManual.model ? "Sugestão local pronta — confirme os campos antes de guardar." : "Complete ou corrija a marca e o modelo identificados."}</span><StatusBadge status={activeManual.confidence || "review"} /></div>}
@@ -285,8 +256,8 @@ export default function ManualsPage() {
           <label>Modelo<input required value={activeManual.model} onChange={(event) => setActiveManual({ ...activeManual, model: event.target.value })} /></label>
           <label>Nome do manual<input required value={activeManual.title} onChange={(event) => setActiveManual({ ...activeManual, title: event.target.value })} /></label>
           {feedback && <p className="form-feedback" role="alert">{feedback}</p>}
-          <p className="form-hint">A extração automática pode não funcionar em PDFs digitalizados. Os dados só são guardados depois da sua confirmação.</p>
-          <div className="modal-actions"><button className="button button-secondary" type="button" disabled={busy} onClick={() => setActiveManual(null)}>Cancelar</button><button className="button button-primary" type="submit" disabled={busy || identifying}>{busy ? "A guardar…" : "Confirmar e guardar"}</button></div>
+          <p className="form-hint">PDFs digitalizados são processados com OCR local. O conteúdo não é enviado a um serviço de IA. Confirme marca e modelo antes de guardar.</p>
+          <div className="modal-actions"><button className="button button-secondary" type="button" disabled={busy || identifying} onClick={() => setActiveManual(null)}>Cancelar</button><button className="button button-primary" type="submit" disabled={busy || identifying}>{busy ? "A guardar…" : "Confirmar e guardar"}</button></div>
         </form>
       </Modal>}
     </div>

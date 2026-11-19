@@ -5,7 +5,7 @@ const AMOUNT = /\b\d+(?:[.,]\d+)?\s*(?:l|ml|cl|kg|g|un(?:idades?)?|pcs?|units?)\
 const MATERIAL_TERMS = [
   /\b(?:oil|[oó]leo)(?:\s+(?:filter|filtro))?\b/i,
   /\b(?:filter|filtro)(?:\s+(?:de|do|da|de oil|de [oó]leo)\s+[\w-]+)?\b/i,
-  /\b(?:coolant|[l-l]iquido de refrigera[cç][aã]o|anticongelante)\b/i,
+  /\b(?:coolant|líquido de refrigera[cç][aã]o|anticongelante)\b/i,
   /\b(?:grease|lubrificante|massa lubrificante)\b/i,
   /\b(?:spark plug|vela de igni[cç][aã]o)\b/i,
   /\b(?:belt|correia)\b/i,

@@ -8,6 +8,7 @@ import {
   CheckCircle2, AlertCircle, CircleDot, X, ChevronRight, Pencil, Trash2, Upload, FileSpreadsheet, FileText, Download, MapPin, Navigation, Route as RouteIcon, ShieldCheck, Building2, Database, Activity
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import Curriculo from "./Curriculo.jsx";
 
 const HOURLY_RATE = 75;
 const DISTANCE_RATE = 0.75;
@@ -134,6 +135,7 @@ function Shell({ session }) {
     </aside>
     <main className="main">
       <Routes location={undefined} key={refresh}>
+        <Route path="/curriculo" element={<Curriculo/>} />
         {isMasterAdmin && <Route path="/master" element={<MasterAdmin session={session}/>} />}
         <Route path="/" element={<Navigate to="/calendario" replace/>}/>
  <Route path="/dashboard" element={<Dashboard workspace={workspace}/>} />
@@ -927,6 +929,6 @@ function Booking() {
 }
 
   export default function App({session}) {
-  if (!session) return <Routes><Route path="/marcacao" element={<Booking/>}/><Route path="*" element={<Login/>}/></Routes>;
+  if (!session) return <Routes><Route path="/marcacao" element={<Booking/>}/><Route path="/curriculo" element={<Curriculo/>}/><Route path="*" element={<Login/>}/></Routes>;
   return <Shell session={session}/>;
 }

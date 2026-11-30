@@ -929,6 +929,10 @@ function Booking() {
 }
 
   export default function App({session}) {
-  if (!session) return <Routes><Route path="/marcacao" element={<Booking/>}/><Route path="/curriculo" element={<Curriculo/>}/><Route path="*" element={<Login/>}/></Routes>;
-  return <Shell session={session}/>;
+  return <Routes>
+    <Route path="/" element={<Curriculo/>}/>
+    <Route path="/curriculo" element={<Curriculo/>}/>
+    <Route path="/marcacao" element={<Booking/>}/>
+    <Route path="*" element={session ? <Shell session={session}/> : <Login/>}/>
+  </Routes>;
 }

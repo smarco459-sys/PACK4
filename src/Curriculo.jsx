@@ -3,12 +3,12 @@ import "./cv.css";
 import { ArrowDown, ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, GraduationCap, Languages, Mail, Megaphone, MapPin, Phone, Settings2, UsersRound, Workflow } from "lucide-react";
 
 const experience = [
-  { role: "Responsável do Apoio ao Cliente", company: "Pack4 Soluções para Indústria", period: "2020 — 2022", area: "Operações", summary: "Gestão do departamento técnico e do serviço pós-venda. Coordenação de assistências preventivas e curativas, desenvolvimento de soluções para processos produtivos e colaboração direta na melhoria técnica e operacional do grupo." },
-  { role: "Aprendiz de Carpinteiro", company: "PMC Construção e Imobiliário LDA", period: "2022 — 2024", area: "Técnico", summary: "Colaboração na produção de janelas e portas eficientes em PVC e alumínio, montagem de ferragens e aplicação de vedantes. Verificação de medidas e acabamentos, com foco no isolamento e na segurança." },
+  { role: "Consultor Imobiliário", company: "Laperluz LDA", period: "2025 — Presente", area: "Comercial", summary: "Apoio ao departamento comercial e gestão de marketing digital (redes sociais e anúncios)." },
+  { role: "Consultor Imobiliário", company: "PMC Construção e Imobiliário LDA", period: "2024 — 2025", area: "Comercial", summary: "Acompanhamento de clientes, visitas a imóveis, elaboração de contratos e angariação de leads. Apoio na promoção digital e organização de dados comerciais em CRM." },
+  { role: "Administrativo", company: "Caixiave", period: "Jan 2024 — Jun 2024", area: "Operações", summary: "Atendimento ao cliente, elaboração de contratos e organização documental." },
   { role: "Ajudante de Eletricista", company: "ZOME, Vila Nova de Famalicão", period: "2023 — 2024", area: "Técnico", summary: "Apoio na manutenção e intervenção técnica na rede elétrica de distribuição (EDP / E-REDES)." },
-  { role: "Consultor Imobiliário", company: "PMC Construção e Imobiliário LDA", period: "2024 — 2025", area: "Comercial", summary: "Acompanhamento de clientes e visitas a imóveis, elaboração de contratos e angariação de leads. Apoio a campanhas digitais e organização de dados comerciais em CRM." },
-  { role: "Administrativo", company: "Caixiave", period: "Jan — Jun 2024", area: "Operações", summary: "Atendimento ao cliente, elaboração de contratos e organização documental." },
-  { role: "Consultor Imobiliário", company: "Laperluz LDA", period: "2025 — Presente", area: "Comercial", summary: "Apoio ao departamento comercial e gestão de marketing digital, incluindo redes sociais e anúncios." },
+  { role: "Aprendiz de Carpinteiro", company: "PMC Construção e Imobiliário LDA", period: "2022 — 2024", area: "Técnico", summary: "Colaboração na produção de janelas e portas eficientes em PVC e alumínio, montagem de ferragens e aplicação de vedantes. Verificação de medidas e acabamentos, com foco no isolamento e na segurança." },
+  { role: "Responsável do Apoio ao Cliente", company: "Pack4 Soluções para Indústria", period: "2020 — 2022", area: "Operações", summary: "Gestão do departamento técnico e do serviço pós-venda. Coordenação de assistências preventivas e curativas, desenvolvimento de soluções para processos produtivos e colaboração direta na melhoria técnica e operacional do grupo." },
 ];
 
 const skillGroups = [
